@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#4e3428"><meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; font-src 'self'; connect-src 'self' https://api.github.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<title>إدارة منيو القلعة</title><link rel="icon" href="assets/images/logo.webp"><link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/admin.css">
+<script defer src="assets/common.js"></script><script defer src="assets/admin.js"></script>
+</head>
+<body class="admin-body">
+<header class="topbar"><div class="container top-inner"><a href="./" class="brand"><img src="assets/images/logo.webp" width="50" height="50" alt=""><span><b>إدارة منيو القلعة</b><small>AL QALAA • MENU MANAGER</small></span></a><a class="icon-btn" href="./">منيو الزبائن ↗</a></div></header>
+<main class="container admin-main">
+  <div class="admin-heading"><div><h1>لوحة الإدارة</h1><p>أدر قائمة الطعام والأسعار وانشر التغييرات للموقع.</p></div><span class="connection-badge" id="connectionBadge">غير متصل بـ GitHub</span></div>
+  <details class="connection-panel" id="connectPanel" open>
+    <summary><b>ربط المستودع على GitHub</b><span class="muted">للنشر المباشر</span></summary>
+    <form id="connectForm" autocomplete="off">
+      <p class="helper">استخدم رمز Fine-grained خاص بهذا المستودع بصلاحية Contents: Read and write. لا يُخزّن الرمز في الموقع أو البيانات؛ ينتهي عند إغلاق الصفحة.</p>
+      <div class="connect-fields">
+        <label>اسم المستخدم أو المؤسسة<input id="repoOwner" placeholder="username" dir="ltr" required pattern="[A-Za-z0-9-]+"></label>
+        <label>اسم المستودع<input id="repoName" placeholder="alqalaa-menu" dir="ltr" required pattern="[A-Za-z0-9_.-]+"></label>
+        <label>الفرع<input id="repoBranch" value="main" dir="ltr" required></label>
+      </div>
+      <label>رمز الوصول الشخصي<input id="repoToken" type="password" placeholder="github_pat_..." dir="ltr" autocomplete="off" required></label>
+      <div class="connect-actions"><button class="gold-btn" type="submit" id="connectBtn">اتصال بالمستودع</button><button type="button" class="soft-btn" id="disconnectBtn" hidden>قطع الاتصال</button><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">إنشاء رمز GitHub ↗</a></div>
+    </form>
+  </details>
+  <div id="adminNotice" class="notice" role="status" hidden></div>
+  <div class="stats"><div class="stat"><span>الأصناف</span><strong id="itemCount">—</strong></div><div class="stat"><span>الأقسام</span><strong id="categoryCount">—</strong></div><div class="stat"><span>المتاحة للزبائن</span><strong id="availableCount">—</strong></div></div>
+  <div class="workspace-toolbar"><nav class="admin-tabs" aria-label="خيارات الإدارة"><button id="tabItems" type="button" aria-pressed="true">الأصناف</button><button id="tabCategories" type="button" aria-pressed="false">الأقسام</button><button id="tabSettings" type="button" aria-pressed="false">معلومات المطعم</button></nav><div class="file-tools"><button id="importBtn" type="button" class="soft-btn">استيراد JSON</button><input type="file" id="importFile" accept=".json,application/json" hidden><button id="downloadBtn" class="soft-btn" type="button" disabled>تنزيل JSON</button></div></div>
+  <section id="itemsPanel" class="admin-panel">
+    <div class="panel-top"><div><h2>الأصناف</h2><p>تعديل الأسماء والأسعار والصور وحالة التوفر.</p></div><button type="button" id="addItem" class="gold-btn" disabled>+ إضافة صنف</button></div>
+    <div class="admin-filter"><input type="search" id="itemSearch" placeholder="ابحث باسم الصنف..." aria-label="البحث عن صنف"><select id="categoryFilter" aria-label="تصفية القسم"><option value="">كل الأقسام</option></select><select id="availabilityFilter" aria-label="تصفية التوفر"><option value="">كل الحالات</option><option value="available">متاح</option><option value="hidden">مخفي</option></select></div>
+    <div id="tableWrap" class="table-wrap"><table><thead><tr><th>الصنف</th><th>القسم</th><th>السعر (د.ع)</th><th>الحالة</th><th>الإجراءات</th></tr></thead><tbody id="itemRows"></tbody></table><div id="noItems" class="empty" hidden>لا توجد أصناف مطابقة.</div></div>
+  </section>
+  <section id="categoriesPanel" class="admin-panel" hidden>
+    <div class="panel-top"><div><h2>الأقسام</h2><p>إضافة، تعديل، حذف وترتيب أقسام المنيو.</p></div><button type="button" id="addCategory" class="gold-btn" disabled>+ إضافة قسم</button></div><div id="categoryRows" class="category-list"></div>
+  </section>
+  <section id="settingsPanel" class="admin-panel" hidden>
+    <div class="panel-top"><div><h2>معلومات المطعم</h2><p>تظهر في صفحة المنيو للزبائن.</p></div></div>
+    <form id="restaurantForm" class="settings-form">
+      <label>اسم المطعم<input id="restaurantName" required maxlength="100"></label>
+      <label>عنوان المطعم<input id="restaurantAddress" required maxlength="200"></label>
+      <label>رقم الهاتف<input id="restaurantPhone" required dir="ltr" type="tel"></label>
+      <button class="gold-btn" type="submit">حفظ المعلومات</button>
+    </form>
+  </section>
+</main>
+<div class="save-bar"><div class="container save-inner"><div><strong id="saveStatus">لا توجد تغييرات غير منشورة</strong><small>التغييرات تكون مسودة حتى تنشرها.</small></div><div class="save-actions"><button class="soft-btn" id="discardBtn" disabled type="button">تراجع عن التغييرات</button><button class="gold-btn" id="publishBtn" disabled type="button">نشر التغييرات</button></div></div></div>
+<dialog id="itemDialog" class="admin-dialog" aria-labelledby="itemDialogHeading">
+<form id="itemForm" class="dialog-form" autocomplete="off">
+  <div class="modal-heading"><h2 id="itemDialogHeading">إضافة صنف</h2><button class="modal-x" id="closeItem" type="button" aria-label="إغلاق">×</button></div>
+  <label>اسم الصنف<input id="itemName" maxlength="120" required></label>
+  <div class="fields-2"><label>القسم<select id="itemCategory" required></select></label><label>القسم الفرعي (اختياري)<input id="itemSection" list="sectionSuggestions" maxlength="80" placeholder="مثلاً: البركر"><datalist id="sectionSuggestions"></datalist></label></div>
+  <div class="fields-2"><label>السعر بالدينار العراقي<input id="itemPrice" type="number" inputmode="numeric" min="0" max="999999999" step="1" required></label><label class="check-label"><input id="itemAvailable" type="checkbox" checked> إظهار الصنف للزبائن</label></div>
+  <label>الوصف (اختياري)<textarea id="itemDescription" maxlength="500" rows="2"></textarea></label>
+  <div class="photo-fields"><div id="photoPreview" class="admin-preview"></div><div class="photo-inputs"><label>صورة توضيحية جاهزة<select id="itemPhoto"></select></label><label>أو رابط صورة HTTPS / مسار داخل assets/images<input id="itemImage" placeholder="assets/images/food.jpg" dir="ltr"></label><button id="uploadPhoto" type="button" class="soft-btn" disabled>رفع صورة من الجهاز إلى GitHub</button><input type="file" id="photoFile" accept="image/jpeg,image/png,image/webp" hidden><small id="uploadHint" class="muted">يتطلب اتصالاً بالمستودع.</small></div></div>
+  <div class="modal-actions"><button type="button" class="soft-btn" id="cancelItem">إلغاء</button><button type="submit" class="gold-btn">حفظ الصنف</button></div>
+</form>
+</dialog>
+<dialog id="categoryDialog" class="admin-dialog small-dialog" aria-labelledby="categoryDialogHeading">
+<form id="categoryForm" class="dialog-form">
+  <div class="modal-heading"><h2 id="categoryDialogHeading">إضافة قسم</h2><button class="modal-x" type="button" id="closeCategory" aria-label="إغلاق">×</button></div>
+  <label>اسم القسم<input id="categoryName" maxlength="80" required></label>
+  <label>صورة القسم (اختياري)<select id="categoryPhoto"></select></label>
+  <div class="modal-actions"><button type="button" class="soft-btn" id="cancelCategory">إلغاء</button><button type="submit" class="gold-btn">حفظ القسم</button></div>
+</form>
+</dialog>
+</body></html>
